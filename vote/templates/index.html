@@ -1,46 +1,63 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <title>{{option_a}} vs {{option_b}}!</title>
     <base href="/index.html">
-    <meta name = "viewport" content = "width=device-width, initial-scale = 1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="keywords" content="docker-compose, docker, stack">
     <meta name="author" content="Tutum dev team">
-    <link rel='stylesheet' href="{{ url_for('static',filename='stylesheets/style.css') }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
-    <!-- PDC project v2 UI: card layout, rounded buttons, subtitle, version badge (IDs unchanged for the Selenium tests) -->
-    <style>
-      html,body{background:linear-gradient(160deg,#eef3fb 0%,#f7f8f9 60%);}
-      #content-container-center{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(31,58,95,.12);padding:28px 32px 22px;height:auto;vertical-align:middle;}
-      #content-container{display:flex;align-items:center;justify-content:center;min-height:100vh;height:auto;}
-      #content-container-center h3{font-size:28px;color:#1f3a5f;margin:0 0 4px;letter-spacing:.3px;}
-      #subtitle{color:#7a8a99;font-size:14px;margin-bottom:18px;}
-      #choice button{border-radius:12px;margin:8px 0;height:auto;padding:26px 28px;text-align:left;font-size:22px;letter-spacing:1px;
-        box-shadow:0 4px 12px rgba(0,0,0,.08);transition:transform .12s ease,box-shadow .12s ease;}
-      #choice button:not([disabled]):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.14);}
-      #tip{margin-top:6px;}
-      #hostname{position:static;margin-top:18px;font-size:13px;color:#9aa7b2;}
-      #pdc-footer .badge{display:inline-block;background:#1f3a5f;color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;}
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static',filename='stylesheets/style.css') }}" />
+    <!-- PDC project UI v3: "cat vs mouse" theme. IDs, classes and button text unchanged for the Selenium tests. -->
   </head>
   <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="ico-cat" viewBox="0 0 32 32">
+        <path d="M5 4l7 6.2A12.6 12.6 0 0 1 16 9.6c1.4 0 2.8.2 4 .6L27 4l.6 10.2A10.6 10.6 0 0 1 29 19.5C29 25.3 23.2 29 16 29S3 25.3 3 19.5c0-1.9.5-3.7 1.4-5.3z" fill="currentColor"/>
+        <circle cx="11.2" cy="18.6" r="1.7" fill="#fff"/><circle cx="20.8" cy="18.6" r="1.7" fill="#fff"/>
+        <path d="M14.6 22.2h2.8L16 23.8z" fill="#fff"/>
+        <path d="M1 21.4l7 .6M1.6 25l6.6-1.4M31 21.4l-7 .6M30.4 25l-6.6-1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="ico-mouse" viewBox="0 0 32 32">
+        <circle cx="7.5" cy="10" r="6.5" fill="currentColor"/><circle cx="24.5" cy="10" r="6.5" fill="currentColor"/>
+        <circle cx="7.5" cy="10" r="3.6" fill="#fff" opacity=".35"/><circle cx="24.5" cy="10" r="3.6" fill="#fff" opacity=".35"/>
+        <ellipse cx="16" cy="19.5" rx="9.5" ry="9" fill="currentColor"/>
+        <circle cx="12.6" cy="18" r="1.5" fill="#fff"/><circle cx="19.4" cy="18" r="1.5" fill="#fff"/>
+        <circle cx="16" cy="23.6" r="1.6" fill="#fff"/>
+      </symbol>
+    </svg>
+
     <div id="content-container">
       <div id="content-container-center">
-        <h3>{{option_a}} vs {{option_b}}!</h3>
-        <div id="subtitle">Cast your vote &mdash; the result page updates live.</div>
+        <div class="eyebrow">The classic chase &middot; cast your vote</div>
+        <h3>{{option_a}} <span class="vs-word">vs</span> {{option_b}}!</h3>
+        <div id="subtitle">Pick a side &mdash; the result page updates live.</div>
+
+        <div class="sides" aria-hidden="true">
+          <div class="side side-a"><svg><use href="#ico-cat"/></svg><span>Team Cat</span></div>
+          <div class="side side-b"><svg><use href="#ico-mouse"/></svg><span>Team Mouse</span></div>
+        </div>
+
         <form id="choice" name='form' method="POST" action="/">
           <button id="a" type="submit" name="vote" class="a" value="a">{{option_a}}</button>
           <button id="b" type="submit" name="vote" class="b" value="b">{{option_b}}</button>
         </form>
+
         <div id="tip">
           (Tip: you can change your vote)
         </div>
+
         <div id="hostname">
-          Processed by container ID {{hostname}}
+          Processed by container ID <code>{{hostname}}</code>
         </div>
-        <div id="pdc-footer" style="margin-top:12px;font-size:12px;color:#666">
-          PDC Lab Project &middot; FA23-BSE-118 &middot; <span id="app-version" class="badge">{{app_version}}</span>
+
+        <div id="pdc-footer">
+          <span class="footer-text">PDC Lab Project &middot; FA23-BSE-118</span>
+          <span id="app-version" class="badge">{{app_version}}</span>
         </div>
       </div>
     </div>

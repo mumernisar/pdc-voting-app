@@ -1,102 +1,31 @@
-@import url(//fonts.googleapis.com/css?family=Open+Sans:400,700,600);
+/* PDC project result UI v3 - matches the vote page "cat vs mouse" theme.
+   Selenium relies on #label-a, #label-b, #result and #pdc-footer. */
+@import url(https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap);
 
-*{
-  box-sizing:border-box;
+:root{
+  --ink:#23263a;
+  --ink-soft:#5d6278;
+  --muted:#8a8fa3;
+  --tom:#4e6a8e;
+  --jerry:#b8661f;
+  --cheese:#f2c14e;
 }
+
+*{ box-sizing:border-box; }
 html,body{
   margin:0;
   padding:0;
   height:100%;
-  font-family: 'Open Sans';
+  font-family:'Nunito','Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color:var(--ink);
 }
 body{
   opacity:0;
-  transition: all 1s linear;
+  transition:all 1s linear;
+  overflow:hidden;
 }
 
-.divider{
-  height: 150px;
-  width:2px;
-  background-color: #C0C9CE;
-  position: relative;
-  top: 50%;
-  float: left;
-  transform: translateY(-50%);
-}
-
-#background-stats-1{
-  background-color: #2196f3;
-}
-
-#background-stats-2{
-  background-color: #00cbca;
-}
-
-#content-container{
-  z-index:2;
-  position:relative;
-  margin:0 auto;
-  display:table;
-  padding:10px;
-  max-width:940px;
-  height:100%;
-}
-#content-container-center{
-  display:table-cell;
-  text-align:center;
-  vertical-align:middle;
-}
-#result{
-  z-index: 3;
-  position: absolute;
-  bottom: 40px;
-  right: 20px;
-  color: #fff;
-  opacity: 0.5;
-  font-size: 45px;
-  font-weight: 600;
-}
-#choice{
-  transition: all 300ms linear;
-  line-height:1.3em;
-  background:#fff;
-  box-shadow: 10px 0 0 #fff, -10px 0 0 #fff;
-  vertical-align:middle;
-  font-size:40px;
-  font-weight: 600;
-  width: 450px;
-  height: 200px;
-}
-#choice a{
-  text-decoration:none;
-}
-#choice a:hover, #choice a:focus{
-  outline:0;
-  text-decoration:underline;
-}
-
-#choice .choice{
-  width: 49%;
-  position: relative;
-  top: 50%;
-  transform: translateY(-50%);
-  text-align: left;
-  padding-left: 50px;
-}
-
-#choice .choice .label{
-  text-transform: uppercase;
-}
-
-#choice .choice.dogs{
-  color: #00cbca;
-  float: right;
-}
-
-#choice .choice.cats{
-  color: #2196f3;
-  float: left;
-}
+/* live split background: Tom's share on the left, Jerry's on the right */
 #background-stats{
   z-index:1;
   height:100%;
@@ -104,9 +33,154 @@ body{
   position:absolute;
 }
 #background-stats div{
-  transition: width 400ms ease-in-out;
+  transition:width 400ms ease-in-out;
   display:inline-block;
   margin-bottom:-4px;
   width:50%;
   height:100%;
+}
+#background-stats-1{ background-color:var(--tom); }
+#background-stats-2{ background-color:var(--jerry); }
+
+#content-container{
+  z-index:2;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:100%;
+  padding:16px;
+}
+#content-container-center{ text-align:center; }
+
+#choice{
+  position:relative;
+  display:flex;
+  align-items:center;
+  width:480px;
+  max-width:calc(100vw - 32px);
+  height:200px;
+  background:#fff;
+  border-radius:24px;
+  box-shadow:0 1px 2px rgba(0,0,0,.08), 0 24px 60px rgba(0,0,0,.25);
+  transition:all 300ms linear;
+}
+#choice .choice{
+  flex:1 1 0;
+  min-width:0;
+  text-align:center;
+  padding:0 16px;
+}
+#choice .choice .label{
+  font-family:'Fredoka','Nunito',sans-serif;
+  font-size:22px;
+  font-weight:600;
+  letter-spacing:.02em;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#choice .choice .stat{
+  font-family:'Fredoka','Nunito',sans-serif;
+  font-size:52px;
+  font-weight:600;
+  line-height:1.1;
+  color:var(--ink);
+}
+#choice .choice.cats .label{ color:var(--tom); }
+#choice .choice.dogs .label{ color:var(--jerry); }
+
+/* "VS" medallion on the divider */
+.divider{
+  position:relative;
+  align-self:stretch;
+  width:2px;
+  margin:28px 0;
+  background:#ece6da;
+}
+.divider::after{
+  content:"VS";
+  position:absolute;
+  top:50%; left:50%;
+  width:40px; height:40px;
+  margin:-20px 0 0 -20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Fredoka','Nunito',sans-serif;
+  font-weight:700;
+  font-size:13px;
+  color:var(--ink);
+  background:var(--cheese);
+  border:4px solid #fff;
+  border-radius:50%;
+}
+
+#result{
+  z-index:3;
+  position:absolute;
+  bottom:20px;
+  right:20px;
+  padding:8px 18px;
+  font-family:'Fredoka','Nunito',sans-serif;
+  font-size:22px;
+  font-weight:600;
+  color:var(--ink);
+  background:rgba(255,255,255,.92);
+  border-radius:999px;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+
+#pdc-footer{
+  position:fixed;
+  bottom:20px;
+  left:20px;
+  z-index:10;
+  padding:8px 14px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink-soft);
+  background:rgba(255,255,255,.92);
+  border-radius:999px;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+#pdc-footer #app-version{
+  display:inline-block;
+  padding:1px 8px;
+  font-size:11px;
+  font-weight:700;
+  color:#fff;
+  background:var(--ink);
+  border-radius:999px;
+}
+#pdc-footer #app-version:empty{ display:none; }
+
+@media (max-width:520px){
+  #choice{ height:170px; border-radius:20px; }
+  #choice .choice .label{ font-size:18px; }
+  #choice .choice .stat{ font-size:32px; }
+  #choice .choice{ padding:0 12px; }
+  #result{ bottom:auto; top:16px; right:50%; transform:translateX(50%); font-size:18px; white-space:nowrap; }
+  #pdc-footer{ left:50%; transform:translateX(-50%); bottom:16px; white-space:nowrap; }
+}
+
+/* ---- Cat & mouse "who's winning" stage (catmouse/stage.js) ---- */
+#cat-mouse-stage{
+  width:min(640px, calc(100vw - 32px));
+  max-height:calc(100vh - 300px);
+  aspect-ratio:16 / 9;
+  margin:0 auto 18px;
+  border-radius:20px;
+  overflow:hidden;
+  background:#f3e6cc;
+  border:4px solid #fff;
+  box-shadow:0 18px 40px rgba(0,0,0,.28), inset 0 0 80px rgba(0,0,0,.35);
+}
+#cat-mouse-stage[hidden]{ display:none; }
+#cat-mouse-stage video, #cat-mouse-stage img{ border-radius:16px; }
+#cat-mouse-stage + #choice{ margin:0 auto; }
+.cm-debug{ margin:-8px auto 14px; display:flex; gap:8px; justify-content:center; align-items:center; font:600 14px/1 system-ui, sans-serif; color:#fff; }
+.cm-debug button{ padding:6px 12px; border-radius:999px; border:0; background:#fff; color:#1f2937; font-weight:700; cursor:pointer; }
+@media (max-width:520px){
+  #cat-mouse-stage{ border-radius:14px; border-width:3px; margin-bottom:12px; }
 }
