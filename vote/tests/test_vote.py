@@ -33,7 +33,7 @@ def test_post_queues_vote_on_redis_list(client, fake_redis):
     assert res.status_code == 200
     assert len(fake_redis.pushed) == 1
     key, payload = fake_redis.pushed[0]
-    assert key == "votes-INTENTIONALLY-WRONG"  # INTENTIONAL FAILING ASSERTION (R3c evidence)
+    assert key == "votes"
     body = json.loads(payload)
     assert body["vote"] == "a" and body["voter_id"]
 
