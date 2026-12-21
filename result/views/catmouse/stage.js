@@ -23,7 +23,7 @@ async function preload(map) {
 export async function createCatMouseStage(root, {
   base = '/catmouse',
   initial = 'tom',          // 'tom' | 'jerry'
-  minLead = 2,
+  minLead = 1,                 // any lead counts (held for holdMs); ties keep the current owner
   holdMs = 1000,
   fadeMs = 150,
 } = {}) {
