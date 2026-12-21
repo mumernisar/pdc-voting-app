@@ -248,6 +248,8 @@ pipeline {
                     sh '''
                         kubectl apply -f k8s/00-namespace.yaml
                         # Database credentials: generated once, stored only in the cluster.
+                        # Command echo (set -x) is switched off so the values never reach the console log.
+                        set +x
                         if ! kubectl -n "$K8S_NS" get secret db-secret >/dev/null 2>&1; then
                           PW=$(openssl rand -hex 16)
                           kubectl -n "$K8S_NS" create secret generic db-secret \
@@ -262,6 +264,7 @@ pipeline {
                           --docker-server=https://index.docker.io/v1/ \
                           --docker-username="$DH_USER" --docker-password="$DH_TOKEN" \
                           --dry-run=client -o yaml | kubectl apply -f -
+                        echo "secrets db-secret and dockerhub-pull are in place (values not printed)"
                     '''
                 }
                 sh '''
@@ -319,10 +322,13 @@ pipeline {
             steps {
                 sh '''
                     kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+                    set +x   # keep the generated Grafana password out of the console log
                     if ! kubectl -n monitoring get secret grafana-admin >/dev/null 2>&1; then
                       kubectl -n monitoring create secret generic grafana-admin \
-                        --from-literal=admin-user=admin --from-literal=admin-password="$(openssl rand -hex 12)"
+                        --from-literal=admin-user=admin --from-literal=admin-password="$(openssl rand -hex 12)" >/dev/null
+                      echo "grafana-admin secret created (read it with: kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d)"
                     fi
+                    set -x
                     helm repo add prometheus-community https://prometheus-community.github.io/helm-charts >/dev/null 2>&1 || true
                     helm repo update prometheus-community
                     helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
