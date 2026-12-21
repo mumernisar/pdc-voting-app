@@ -11,7 +11,7 @@ summary() {
 }
 trap summary INT TERM
 while true; do
-  CODE=$(curl -s -o /dev/null -m 2 -w '%{http_code}' "$URL" || echo 000)
+  CODE=$(curl -s -o /dev/null -m 2 -w '%{http_code}' "$URL" || true)   # curl already prints 000 on failure
   echo "$(date -u +%T.%3N) $CODE" >> "$LOG"
   [ "$DURATION" -gt 0 ] && [ $(( $(date +%s) - START )) -ge "$DURATION" ] && summary
   sleep 0.2

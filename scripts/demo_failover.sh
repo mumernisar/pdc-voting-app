@@ -21,7 +21,7 @@ case "$TARGET" in
   restart)
     POD=$(kubectl -n $NS get pods -l app=vote -o jsonpath='{.items[0].metadata.name}')
     echo "$(date -u +%T) killing PID 1 in $POD" | tee "$OUT/action.txt"
-    kubectl -n $NS exec "$POD" -- kill 1 || true ;;
+    kubectl -n $NS exec "$POD" -- sh -c "kill 1" || true ;;   # slim images have no kill binary; use the shell builtin
 esac
 for i in 1 2 3 4 5 6; do
   sleep 5; echo "--- +$((i*5))s"; kubectl -n $NS get pods -l app=$([ "$TARGET" = restart ] && echo vote || echo "$TARGET") -o wide
