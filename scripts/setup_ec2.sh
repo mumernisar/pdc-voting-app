@@ -98,6 +98,7 @@ UNIT
 systemctl daemon-reload && systemctl enable --now ttyd
 
 echo "=== versions"
+set +o pipefail   # `| head` closes pipes early (SIGPIPE) - not an error here
 docker --version; docker compose version; java -version 2>&1 | head -1
 echo "Jenkins $(cat /var/lib/jenkins/config.xml 2>/dev/null | grep -o '<version>[^<]*' | cut -d'>' -f2 || true)"
 kubectl version --client | head -1; minikube version | head -1; helm version --short
