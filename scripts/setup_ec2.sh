@@ -95,7 +95,7 @@ Restart=always
 [Install]
 WantedBy=multi-user.target
 UNIT
-systemctl daemon-reload && systemctl enable --now ttyd
+systemctl daemon-reload && systemctl enable ttyd && systemctl restart ttyd   # restart: the apt package already started its own default (login) instance
 
 echo "=== versions"
 set +o pipefail   # `| head` closes pipes early (SIGPIPE) - not an error here

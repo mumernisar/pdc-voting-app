@@ -9,4 +9,4 @@ case "${1:?off|on}" in
   on)  kubectl apply -f "$(dirname "$0")/../k8s/30-hpa.yaml" ;;
 esac
 kubectl -n $NS rollout status deploy/vote
-kubectl -n $NS get hpa,deploy/vote 2>&1
+kubectl -n $NS get hpa 2>&1; kubectl -n $NS get deploy vote
