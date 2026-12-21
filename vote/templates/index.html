@@ -12,10 +12,11 @@
     <!-- PDC project v2 UI: card layout, rounded buttons, subtitle, version badge (IDs unchanged for the Selenium tests) -->
     <style>
       html,body{background:linear-gradient(160deg,#eef3fb 0%,#f7f8f9 60%);}
-      #content-container-center{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(31,58,95,.12);padding:28px 32px 22px;}
+      #content-container-center{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(31,58,95,.12);padding:28px 32px 22px;height:auto;vertical-align:middle;}
+      #content-container{display:flex;align-items:center;justify-content:center;min-height:100vh;height:auto;}
       #content-container-center h3{font-size:28px;color:#1f3a5f;margin:0 0 4px;letter-spacing:.3px;}
       #subtitle{color:#7a8a99;font-size:14px;margin-bottom:18px;}
-      #choice button{border-radius:12px;margin:8px 0;height:auto;padding:26px 0;font-size:22px;letter-spacing:1px;
+      #choice button{border-radius:12px;margin:8px 0;height:auto;padding:26px 28px;text-align:left;font-size:22px;letter-spacing:1px;
         box-shadow:0 4px 12px rgba(0,0,0,.08);transition:transform .12s ease,box-shadow .12s ease;}
       #choice button:not([disabled]):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.14);}
       #tip{margin-top:6px;}

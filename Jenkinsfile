@@ -21,7 +21,7 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'RUN_CLEANUP', defaultValue: false,   // false while experimenting (P3-P5); true for the golden run
+        booleanParam(name: 'RUN_CLEANUP', defaultValue: true,    // golden run: tear everything down after CLEANUP_DELAY_MINUTES
             description: 'Remove the deployment, monitoring stack, containers and images at the end')
         string(name: 'CLEANUP_DELAY_MINUTES', defaultValue: '20',
             description: 'Verification window (minutes) before cleanup starts')
