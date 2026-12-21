@@ -260,7 +260,7 @@ body{
 }
 
 .cm-debug{
-  position:fixed; top:22px; left:50%; transform:translateX(-50%); z-index:20;
+  position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:20;
   display:flex; gap:8px; align-items:center;
   font:600 14px/1 system-ui, sans-serif; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.5);
 }
