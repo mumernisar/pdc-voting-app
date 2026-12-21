@@ -9,5 +9,5 @@ metadata:
 data:
   OPTION_A: "Tom"
   OPTION_B: "Jerry"
-  APP_VERSION: "v2"
+  APP_VERSION: "v3"
   REDIS_HOST: "redis"

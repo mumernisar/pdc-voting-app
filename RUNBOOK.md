@@ -58,7 +58,7 @@ Watch the stage view on Jenkins. Stages: Checkout → Build (parallel) → Unit 
 
 Parameters for a manual "Build with Parameters":
 
-* `RUN_CLEANUP` — delete everything after the delay (true for the golden run).
+* `RUN_CLEANUP` — delete everything after the delay. Defaults to **false**, so a normal push leaves the app and Grafana running (use this before a viva/demo). Tick it in *Build with Parameters* to demonstrate cleanup.
 * `CLEANUP_DELAY_MINUTES` — default 20.
 * `DEPLOY_MONITORING` — install or upgrade the Prometheus/Grafana stack.
 
@@ -118,7 +118,7 @@ Roll back if needed: `kubectl -n voting rollout undo deploy/vote`.
 
 ## 7. Cleanup (R8)
 
-The golden run uses `RUN_CLEANUP=true`. After the delay the Cleanup stage removes the app manifests, the namespace, the PV and its hostPath data, the Helm release, the monitoring namespace and CRDs, and all project containers and images. It prints proof of each removal.
+Run *Build with Parameters* with `RUN_CLEANUP` ticked. After the delay the Cleanup stage first deletes the Prometheus/ServiceMonitor objects while the operator is still running (otherwise a finalizer blocks the namespace, ISSUES #12), then removes the app manifests, the namespace, the PV and its hostPath data, the Helm release, the monitoring namespace and CRDs, and all project containers and images. It prints proof of each removal.
 
 ## 8. End of a session
 
