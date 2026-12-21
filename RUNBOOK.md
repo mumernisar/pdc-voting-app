@@ -63,6 +63,7 @@ Parameters for a manual "Build with Parameters":
 * `DEPLOY_MONITORING` — install or upgrade the Prometheus/Grafana stack.
 
 A push redeploys the app and re-applies the HPA. Do not push while a load or failover experiment is running.
+Only one build runs at a time: a newer push cancels the running build (`disableConcurrentBuilds(abortPrevious: true)`), and pushes that arrive while a build is queued are merged into one build.
 
 ## 3. Check the deployment (R6a)
 
@@ -116,6 +117,14 @@ scripts/demo_rolling.sh 300
 The pipeline builds and deploys the new tag. Rollout uses `maxSurge: 1`, `maxUnavailable: 0`, readiness probes and a `preStop` sleep, so the probe should show 0 failed requests.
 Roll back if needed: `kubectl -n voting rollout undo deploy/vote`.
 
+## 6b. Live UI (v3) and the animation
+
+* Vote page (31000): room palette and backdrop; after a vote a paw print is stamped on the right (cat = Tom, dog = Jerry).
+* Result page (31001): full-screen cat-and-mouse animation. Whoever leads plays an idle loop; when the other side takes the lead and holds it for 1 s, a takeover clip plays, then the new idle. Ties keep the current owner; a started clip always finishes.
+* `http://localhost:31001/?debug` adds **Tom +1 / Jerry +1** buttons that drive the scoreboard and the animation with pretend counts. The database is not touched.
+* Each browser holds one vote (cookie), so flipping the live lead needs votes from several browsers or devices.
+* Clip sources and processing: `assets/catmouse/` (`LOG.md`, `process.sh`, `make_local.sh`). The page serves `result/views/catmouse/clips/`.
+
 ## 7. Cleanup (R8)
 
 Run *Build with Parameters* with `RUN_CLEANUP` ticked. After the delay the Cleanup stage first deletes the Prometheus/ServiceMonitor objects while the operator is still running (otherwise a finalizer blocks the namespace, ISSUES #12), then removes the app manifests, the namespace, the PV and its hostPath data, the Helm release, the monitoring namespace and CRDs, and all project containers and images. It prints proof of each removal.
@@ -137,6 +146,7 @@ After submission: revoke the DockerHub token, rotate the Jenkins password, and d
 |---|---|
 | Tunnel pages time out after a network drop | stop `tunnels.sh` and start it again |
 | `minikube` not running after an instance start | run `scripts/resume.sh` |
+| Result page shows a still image for a few seconds | normal: the four clips load through the tunnel first |
 | Deploy stage curl times out during a rollout | already handled by preStop sleep + retries (see ISSUES #7); re-run the build |
 | Grafana slow on first load | wait for its sidecar to load the dashboards (about 30 s after start) |
 | HPA shows `<unknown>` CPU | metrics-server is still starting; wait 1 minute |
