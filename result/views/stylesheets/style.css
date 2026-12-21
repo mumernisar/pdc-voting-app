@@ -11,6 +11,7 @@
   --cream:#f6e7c8;    /* wallpaper */
   --wood:#b97f48;
   --armchair:#8e3b36;
+  --ink-brown:#3a2a1e;  /* cartoon outline colour */
   --cheese:#f2c14e;
 }
 
@@ -171,7 +172,7 @@ body{
 }
 #cat-mouse-stage[hidden]{ display:none; }
 #cat-mouse-stage video, #cat-mouse-stage img{ object-fit:cover; }
-/* soft vignette + darker floor so the card and badges stay readable */
+/* soft vignette so the plaque and badges read on any frame */
 #cat-mouse-stage::after{
   content:"";
   position:absolute;
@@ -179,28 +180,84 @@ body{
   z-index:3;
   pointer-events:none;
   background:
-    radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(35,25,15,.35) 100%),
-    linear-gradient(180deg, rgba(0,0,0,0) 62%, rgba(40,26,14,.45) 100%);
+    radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 58%, rgba(35,25,15,.32) 100%),
+    linear-gradient(180deg, rgba(40,26,14,.18) 0%, rgba(0,0,0,0) 22%);
 }
 
-/* with the stage on, the video replaces the split background (the card shows the percentages) */
+/* with the stage on, the video replaces the split background (the plaque shows the percentages) */
 #cat-mouse-stage:not([hidden]) ~ #background-stats{ display:none; }
+
+/* scoreboard plaque hanging on the wallpaper, top centre, clear of the action on the rug */
 #cat-mouse-stage:not([hidden]) ~ #content-container{
-  align-items:flex-end;
-  padding-bottom:28px;
+  align-items:flex-start;
+  padding-top:22px;
   pointer-events:none;
 }
 #cat-mouse-stage:not([hidden]) ~ #content-container #choice{
-  width:440px;
-  height:150px;
-  background:rgba(255,250,240,.88);
-  -webkit-backdrop-filter:blur(10px) saturate(1.2);
-  backdrop-filter:blur(10px) saturate(1.2);
-  border:3px solid rgba(255,255,255,.9);
+  width:min(520px, calc(100vw - 24px));
+  height:auto;
+  padding:12px 8px 20px;
+  background:rgba(255,250,240,.95);
+  border:3px solid var(--ink-brown);
+  border-radius:22px;
+  box-shadow:0 5px 0 var(--ink-brown), 0 16px 30px rgba(40,26,14,.28);
   pointer-events:auto;
 }
-#cat-mouse-stage:not([hidden]) ~ #content-container #choice .stat{ font-size:46px; }
-#cat-mouse-stage:not([hidden]) ~ #content-container .divider::after{ border-color:rgba(255,250,240,.95); }
+#cat-mouse-stage:not([hidden]) ~ #content-container #choice .label{
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+#cat-mouse-stage:not([hidden]) ~ #content-container #choice .stat{
+  font-size:38px;
+  line-height:1.05;
+  color:var(--ink-brown);
+}
+#cat-mouse-stage:not([hidden]) ~ #content-container .divider{ margin:6px 0; background:#eadbbd; }
+#cat-mouse-stage:not([hidden]) ~ #content-container .divider::after{
+  width:38px; height:38px; margin:-19px 0 0 -19px; font-size:12px;
+  color:var(--ink-brown); border:3px solid var(--ink-brown);
+}
+/* thin Tom | Jerry meter along the bottom edge of the plaque */
+#choice .meter{ display:none; }
+#cat-mouse-stage:not([hidden]) ~ #content-container #choice .meter{
+  display:block;
+  position:absolute;
+  left:18px; right:18px; bottom:8px;
+  height:6px;
+  border-radius:999px;
+  background:var(--jerry);
+  overflow:hidden;
+}
+#choice .meter-a{
+  display:block;
+  height:100%;
+  background:var(--tom);
+  border-right:2px solid #fffaf0;
+  transition:width 400ms ease-in-out;
+}
+/* vote count hangs off the plaque like a tag */
+#cat-mouse-stage:not([hidden]) ~ #result{
+  position:fixed;
+  top:auto; bottom:auto; right:auto;
+  top:120px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:4px 14px;
+  font-size:14px;
+  font-weight:600;
+  color:#fffaf0;
+  background:var(--ink-brown);
+  border-radius:0 0 12px 12px;
+  box-shadow:0 6px 12px rgba(40,26,14,.25);
+  white-space:nowrap;
+}
+#cat-mouse-stage:not([hidden]) ~ #pdc-footer{
+  left:16px; bottom:14px;
+  background:rgba(255,250,240,.85);
+  color:var(--ink-brown);
+}
 
 .cm-debug{
   position:fixed; top:22px; left:50%; transform:translateX(-50%); z-index:20;
@@ -210,7 +267,9 @@ body{
 .cm-debug button{ padding:6px 12px; border-radius:999px; border:0; background:#fff; color:#1f2937; font-weight:700; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.2); }
 
 @media (max-width:520px){
-  #cat-mouse-stage:not([hidden]) ~ #content-container{ padding-bottom:64px; }
-  #cat-mouse-stage:not([hidden]) ~ #content-container #choice{ height:130px; }
-  #cat-mouse-stage:not([hidden]) ~ #content-container #choice .stat{ font-size:32px; }
+  #cat-mouse-stage:not([hidden]) ~ #content-container{ padding-top:14px; }
+  #cat-mouse-stage:not([hidden]) ~ #content-container #choice{ padding:10px 4px 18px; border-radius:18px; }
+  #cat-mouse-stage:not([hidden]) ~ #content-container #choice .stat{ font-size:28px; }
+  #cat-mouse-stage:not([hidden]) ~ #content-container #choice .label{ font-size:11px; }
+  #cat-mouse-stage:not([hidden]) ~ #result{ top:99px; font-size:12px; }
 }
