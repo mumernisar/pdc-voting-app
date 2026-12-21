@@ -27,9 +27,9 @@ function onScores(a, b) {
   if (stage) stage.setScores(a, b); else start(a, b);
 }
 
-window.addEventListener('vote-scores', (e) => {
-  if (!debug) onScores(e.detail.a, e.detail.b);
-});
+// live scores, or the debug counts (app.js re-dispatches those as 'vote-scores' too)
+window.addEventListener('vote-scores', (e) => onScores(e.detail.a, e.detail.b));
+const sendDebug = () => window.dispatchEvent(new CustomEvent('debug-scores', { detail: { ...fake } }));
 
 if (debug && root) {
   const panel = document.createElement('div');
@@ -41,7 +41,7 @@ if (debug && root) {
     if (!k) return;
     fake[k] += 1;
     label.textContent = ` ${fake.a} : ${fake.b}`;
-    onScores(fake.a, fake.b);
+    sendDebug();
   });
   root.after(panel);
   onScores(0, 0);

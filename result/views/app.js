@@ -21,13 +21,9 @@ app.controller('statsCtrl', function($scope){
     });
   });
 
-  var updateScores = function(){
-    socket.on('scores', function (json) {
-       data = JSON.parse(json);
-       var a = parseInt(data.a || 0);
-       var b = parseInt(data.b || 0);
-
-       // PDC project: let the cat & mouse stage (catmouse/boot.js) follow the live scores.
+  // PDC project: one render path for live scores and for the ?debug buttons.
+  var render = function (a, b) {
+       // let the cat & mouse stage (catmouse/boot.js) follow the scores
        window.dispatchEvent(new CustomEvent('vote-scores', { detail: { a: a, b: b } }));
 
        var percentages = getPercentages(a, b);
@@ -40,6 +36,16 @@ app.controller('statsCtrl', function($scope){
          $scope.bPercent = percentages.b;
          $scope.total = a + b;
        });
+  };
+  // ?debug: the card and the stage follow the debug buttons (catmouse/boot.js), not the live data
+  var debug = /[?&]debug\b/.test(location.search);
+  window.addEventListener('debug-scores', function (e) { render(e.detail.a, e.detail.b); });
+
+  var updateScores = function(){
+    socket.on('scores', function (json) {
+       if (debug) return;
+       data = JSON.parse(json);
+       render(parseInt(data.a || 0), parseInt(data.b || 0));
     });
   };
 
@@ -63,8 +69,10 @@ function getPercentages(a, b) {
   var result = {};
 
   if (a + b > 0) {
-    result.a = Math.round(a / (a + b) * 100);
-    result.b = 100 - result.a;
+    // PDC project: one decimal (upstream rounded to whole percents, so the
+    // card showed "60.0%" and did not move for single votes)
+    result.a = Math.round(a / (a + b) * 1000) / 10;
+    result.b = Math.round((100 - result.a) * 10) / 10;
   } else {
     result.a = result.b = 50;
   }
