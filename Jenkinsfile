@@ -21,7 +21,7 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'RUN_CLEANUP', defaultValue: true,    // golden run: tear everything down after CLEANUP_DELAY_MINUTES
+        booleanParam(name: 'RUN_CLEANUP', defaultValue: false,   // tick to tear everything down after CLEANUP_DELAY_MINUTES
             description: 'Remove the deployment, monitoring stack, containers and images at the end')
         string(name: 'CLEANUP_DELAY_MINUTES', defaultValue: '20',
             description: 'Verification window (minutes) before cleanup starts')
@@ -369,8 +369,18 @@ pipeline {
                     minikube ssh -- sudo rm -rf /data/voting-db || true
 
                     echo "=== Removing Prometheus and Grafana"
-                    helm uninstall monitoring -n monitoring --wait || true
-                    kubectl delete namespace monitoring --ignore-not-found --wait=true
+                    # Delete the operator-managed objects first, while the Prometheus Operator is
+                    # still running: the Prometheus object carries the finalizer
+                    # monitoring.coreos.com/status-cleanup, which only the operator removes. If Helm
+                    # deletes the operator first, the finalizer is never cleared and the namespace
+                    # hangs in Terminating (seen in build #13, ISSUES #12).
+                    kubectl delete prometheus,servicemonitors --all -n monitoring --ignore-not-found --wait=true --timeout=120s || true
+                    helm uninstall monitoring -n monitoring --wait --timeout 3m || true
+                    # Safety net: clear any finalizer left on operator objects so deletion cannot hang.
+                    for r in $(kubectl get prometheus,alertmanager,servicemonitors -n monitoring -o name 2>/dev/null); do
+                        kubectl patch "$r" -n monitoring --type=json -p '[{"op":"remove","path":"/metadata/finalizers"}]' || true
+                    done
+                    kubectl delete namespace monitoring --ignore-not-found --wait=true --timeout=180s
                     kubectl get crd -o name | grep monitoring.coreos.com | xargs -r kubectl delete || true
 
                     echo "=== Removing project containers and locally built images"
