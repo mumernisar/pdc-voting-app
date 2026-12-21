@@ -79,6 +79,10 @@
         $(".a").css('opacity','0.5');
       }
     </script>
+    <script type="module">
+      import { stampPrint } from "{{ url_for('static', filename='print.js') }}";
+      stampPrint("{{vote}}");
+    </script>
     {% endif %}
   </body>
 </html>

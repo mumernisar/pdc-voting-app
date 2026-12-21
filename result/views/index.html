@@ -10,6 +10,8 @@
     <link rel='stylesheet' href='/stylesheets/style.css' />
   </head>
   <body ng-controller="statsCtrl" >
+    <!-- PDC project: full-screen cat & mouse stage (catmouse/stage.js); the split bar below follows the scores -->
+    <div id="cat-mouse-stage" aria-hidden="true"></div>
      <div id="background-stats">
        <div id="background-stats-1">
        </div><!--
@@ -18,7 +20,6 @@
     </div>
     <div id="content-container">
       <div id="content-container-center">
-        <div id="cat-mouse-stage" aria-hidden="true"></div>
         <div id="choice">
           <div class="choice cats">
             <div class="label" id="label-a">{{optionA}}</div>
@@ -38,7 +39,7 @@
       <span ng-if="total >= 2">{{total}} votes</span>
     </div>
     <div id="pdc-footer">
-      PDC Lab Project &middot; FA23-BSE-118 &middot; <span id="app-version">{{version}}</span>
+      PDC Lab Project &middot; FA23-BSE-118
     </div>
     <script src="socket.io.js"></script>
     <script src="angular.min.js"></script>
