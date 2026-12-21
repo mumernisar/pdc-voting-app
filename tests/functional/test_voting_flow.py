@@ -68,8 +68,8 @@ def test_footer_shows_roll_number_on_both_pages(driver):
 
 def test_voting_for_a_marks_it_selected(driver):
     cast_vote(driver, "a")
-    # INTENTIONAL FAILURE (R5d/e evidence): expects option B to be selected after voting for A.
-    assert driver.find_element(By.ID, "b").get_attribute("disabled"), "INTENTIONAL: expected B to be marked selected"
+    assert driver.find_element(By.ID, "a").get_attribute("disabled")
+    assert not driver.find_element(By.ID, "b").get_attribute("disabled")
 
 
 def test_changing_vote_to_b_moves_the_selection(driver):
