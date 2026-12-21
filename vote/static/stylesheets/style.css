@@ -2,17 +2,21 @@
    Selenium relies on #a/#b (text = option names), #choice, #tip, #hostname, #pdc-footer, #app-version. */
 
 :root{
-  --ink:        #23263a;
-  --ink-soft:   #5d6278;
-  --muted:      #8a8fa3;
-  --paper:      #fdf8ef;
-  --card:       #ffffff;
-  --line:       #eee6d6;
-  --tom:        #4e6a8e;   /* slate blue-grey cat */
-  --tom-dark:   #3c5576;
-  --jerry:      #b8661f;   /* warm brown mouse */
-  --jerry-dark: #9a5216;
+  /* palette taken from the result page's cartoon room */
+  --ink:        #3a2a1e;   /* warm ink-brown outlines */
+  --ink-soft:   #6b5644;
+  --muted:      #9a8470;
+  --paper:      #f6e7c8;   /* wallpaper cream */
+  --card:       #fffaf0;
+  --line:       #ecdcbd;
+  --tom:        #5d7396;   /* Tom's blue-grey */
+  --tom-dark:   #4a5e7e;
+  --jerry:      #c0703a;   /* Jerry's brown-orange */
+  --jerry-dark: #a35a29;
   --cheese:     #f2c14e;
+  --wood:       #b97f48;   /* floorboards */
+  --rug:        #5e8f8c;   /* braided rug teal */
+  --armchair:   #8e3b36;
   --radius:     18px;
 }
 
@@ -24,13 +28,18 @@ html,body{
   min-height:100%;
   font-family:'Nunito','Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   color:var(--ink);
-  background-color:var(--paper);
-  background-image:
-    radial-gradient(circle at 12% 18%, rgba(78,106,142,.10) 0, rgba(78,106,142,0) 38%),
-    radial-gradient(circle at 88% 82%, rgba(184,102,31,.10) 0, rgba(184,102,31,0) 38%),
-    radial-gradient(rgba(35,38,58,.06) 1px, transparent 1.2px);
-  background-size:auto, auto, 22px 22px;
-  background-attachment:fixed;
+}
+html{ background-color:var(--paper); }
+body{ background:transparent; }
+/* the empty room from the animation, blurred, behind the card */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background:
+    linear-gradient(180deg, rgba(246,231,200,.55) 0%, rgba(246,231,200,.25) 55%, rgba(80,50,25,.35) 100%),
+    url(../images/room.jpg) center / cover no-repeat;
 }
 
 /* ---------- layout ---------- */
@@ -50,7 +59,8 @@ html,body{
   border-radius:24px;
   padding:36px 40px 0;
   text-align:center;
-  box-shadow:0 1px 2px rgba(35,38,58,.06), 0 18px 48px rgba(35,38,58,.12);
+  border:3px solid rgba(255,255,255,.85);
+  box-shadow:0 1px 2px rgba(58,42,30,.08), 0 24px 60px rgba(58,42,30,.35);
   overflow:hidden;
 }
 /* two-tone strip across the top of the card */
@@ -58,8 +68,8 @@ html,body{
   content:"";
   position:absolute;
   top:0; left:0; right:0;
-  height:6px;
   background:linear-gradient(90deg, var(--tom) 0 50%, var(--jerry) 50% 100%);
+  height:8px;
 }
 
 /* ---------- heading ---------- */
@@ -120,6 +130,7 @@ html,body{
 }
 .side svg{ width:26px; height:26px; flex:none; }
 .side-a{ color:var(--tom); }
+.eyebrow{ color:var(--rug); }
 .side-b{ color:var(--jerry); }
 
 /* ---------- vote buttons ---------- */
@@ -144,7 +155,7 @@ html,body{
   background:var(--cheese);
   border:4px solid var(--card);
   border-radius:50%;
-  box-shadow:0 4px 10px rgba(35,38,58,.18);
+  box-shadow:0 4px 10px rgba(58,42,30,.18);
   pointer-events:none;
   z-index:2;
 }
@@ -167,7 +178,7 @@ html,body{
   text-transform:none;
   cursor:pointer;
   -webkit-appearance:none;
-  box-shadow:inset 0 -6px 0 rgba(0,0,0,.14), 0 8px 18px rgba(35,38,58,.14);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.14), 0 8px 18px rgba(58,42,30,.14);
   transition:transform .15s ease, box-shadow .15s ease, background-color .15s ease, opacity .2s ease;
 }
 #choice button.a{ background-color:var(--tom); }
@@ -175,7 +186,7 @@ html,body{
 
 #choice button:not([disabled]):hover{
   transform:translateY(-3px);
-  box-shadow:inset 0 -6px 0 rgba(0,0,0,.14), 0 14px 26px rgba(35,38,58,.20);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.14), 0 14px 26px rgba(58,42,30,.20);
 }
 #choice button.a:not([disabled]):hover{ background-color:var(--tom-dark); }
 #choice button.b:not([disabled]):hover{ background-color:var(--jerry-dark); }
@@ -186,7 +197,7 @@ html,body{
 /* chosen side (the jQuery block disables it and appends a check icon) */
 #choice button[disabled]{
   cursor:default;
-  box-shadow:inset 0 -6px 0 rgba(0,0,0,.14), 0 0 0 4px var(--card), 0 0 0 7px var(--cheese), 0 10px 22px rgba(35,38,58,.18);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.14), 0 0 0 4px var(--card), 0 0 0 7px var(--cheese), 0 10px 22px rgba(58,42,30,.18);
 }
 #choice button i{
   position:absolute;
@@ -216,7 +227,7 @@ html,body{
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   font-size:12px;
   color:var(--ink);
-  background:#f4efe4;
+  background:#f6ecd8;
   border:1px solid var(--line);
   border-radius:6px;
 }
@@ -231,7 +242,7 @@ html,body{
   font-size:12px;
   font-weight:600;
   color:var(--ink-soft);
-  background:#faf6ee;
+  background:var(--paper);
   border-top:1px solid var(--line);
 }
 #pdc-footer .badge{
