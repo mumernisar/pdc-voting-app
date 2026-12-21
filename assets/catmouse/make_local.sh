@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds the clips Gemini could not deliver, from Veo clip D (tom_takeover_veo) without any new generation:
 #  - tom_takeover : D + impact frame (white flash + 8-frame shake) at the cushion yank
-#  - jerry_takeover: D reversed ("rewind" gag) + impact frame when the mouse snaps back onto the cushion + 0.5 s hold
+#  - jerry_takeover: Veo clip C + impact frame + blend into jerry_idle (fallback: D reversed, "rewind" gag)
 #  - jerry_idle   : D's first frame, 8 s seamless breathing zoom around the cushion
 set -e
 cd "$(dirname "$0")"
@@ -14,10 +14,19 @@ impact() {
 [base][shk]overlay=enable='between(n,$a,$c)',drawbox=c=white@0.75:t=fill:enable='eq(n,$a)',drawbox=c=white@0.4:t=fill:enable='between(n,$a+1,$b)'"
 }
 ffmpeg -loglevel error -y -i $SRC -an -filter_complex "[0]$BASE,$(impact 52 54 59)" -c:v libx264 -crf 16 -pix_fmt yuv420p raw/tom_takeover.mp4
-# reversed: original frame k -> reversed index (N-1-k); yank at 52..55 -> ~ N-1-55
+# jerry_takeover: Veo clip C if present (impact frame when the milk hits the cat, cut at frame 204
+# where the pose best matches jerry_idle, then 0.25 s blend into jerry_idle's first frame, which also
+# fades out the spilled milk). Fallback: clip D reversed ("rewind" gag).
+if [ -f raw/jerry_takeover_veo.mp4 ]; then
+ffmpeg -loglevel error -y -i raw/jerry_idle_veo.mp4 -vf "$BASE,select=eq(n\,0)" -frames:v 1 /tmp/jerry_idle0.png
+ffmpeg -loglevel error -y -i raw/jerry_takeover_veo.mp4 -loop 1 -t 1 -i /tmp/jerry_idle0.png -an -filter_complex \
+ "[0]$BASE,trim=end_frame=204,setpts=PTS-STARTPTS,$(impact 46 48 53)[a];[1]$BASE,settb=AVTB[b];[a]settb=AVTB[a2];[a2][b]xfade=transition=fade:duration=0.25:offset=8.25,format=yuv420p" \
+ -c:v libx264 -crf 16 -pix_fmt yuv420p raw/jerry_takeover.mp4
+else
 N=$(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 $SRC)
 R=$((N-1-55))
 ffmpeg -loglevel error -y -i $SRC -an -filter_complex "[0]$BASE,reverse,$(impact $R $((R+2)) $((R+7))),tpad=stop_mode=clone:stop_duration=0.5" -c:v libx264 -crf 16 -pix_fmt yuv420p raw/jerry_takeover.mp4
+fi
 # idle: only if no Veo jerry_idle exists (fallback). First frame of D, zoom 1.000..1.010 around the cushion (approx 33% x, 63% y), period 4 s, 8 s total
 if [ ! -f raw/jerry_idle_veo.mp4 ]; then
 ffmpeg -loglevel error -y -i $SRC -vf "$BASE,select=eq(n\,0)" -frames:v 1 /tmp/jerry_still.png
