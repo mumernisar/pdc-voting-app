@@ -11,3 +11,8 @@ reports/
 __pycache__/
 .pytest_cache/
 load/results/
+# Cat & mouse animation: generated sources and duplicates stay local (served copies live in result/views/catmouse)
+assets/catmouse/raw/
+assets/catmouse/clips/
+previews/
+assets/catmouse/refs/BG_PLATE.png

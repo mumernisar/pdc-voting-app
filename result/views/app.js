@@ -27,6 +27,9 @@ app.controller('statsCtrl', function($scope){
        var a = parseInt(data.a || 0);
        var b = parseInt(data.b || 0);
 
+       // PDC project: let the cat & mouse stage (catmouse/boot.js) follow the live scores.
+       window.dispatchEvent(new CustomEvent('vote-scores', { detail: { a: a, b: b } }));
+
        var percentages = getPercentages(a, b);
 
        bg1.style.width = percentages.a + "%";
@@ -40,13 +43,20 @@ app.controller('statsCtrl', function($scope){
     });
   };
 
+  // PDC project: upstream only started on the server's first 'message'. If the socket
+  // connected before Angular registered this handler, that message was missed and the
+  // page stayed invisible. Start once, on 'message' or on an already-open connection.
+  var started = false;
   var init = function(){
+    if (started) return;
+    started = true;
     document.body.style.opacity=1;
     updateScores();
   };
   socket.on('message',function(data){
     init();
   });
+  if (socket.connected) init(); else socket.on('connect', init);
 });
 
 function getPercentages(a, b) {
