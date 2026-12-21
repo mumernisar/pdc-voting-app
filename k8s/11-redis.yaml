@@ -1,0 +1,47 @@
+# Redis: the queue between vote (producer) and worker (consumer).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: voting
+  labels: {app: redis, project: pdc-voting}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: redis}
+  template:
+    metadata:
+      labels: {app: redis, project: pdc-voting}
+    spec:
+      containers:
+      - name: redis
+        image: redis:7-alpine
+        ports:
+        - {containerPort: 6379, name: redis}
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: 250m, memory: 128Mi}
+        readinessProbe:
+          exec: {command: ["redis-cli", "ping"]}
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: {port: 6379}
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        volumeMounts:
+        - {name: redis-data, mountPath: /data}
+      volumes:
+      - name: redis-data
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: voting
+  labels: {app: redis, project: pdc-voting}
+spec:
+  type: ClusterIP
+  selector: {app: redis}
+  ports:
+  - {name: redis, port: 6379, targetPort: 6379}

@@ -1,0 +1,58 @@
+# Postgres. Recreate (not RollingUpdate) because two pods must never share the
+# same data directory. Credentials come from the db-secret created by Jenkins.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: voting
+  labels: {app: db, project: pdc-voting}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: db}
+  template:
+    metadata:
+      labels: {app: db, project: pdc-voting}
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:15-alpine
+        env:
+        - name: POSTGRES_USER
+          valueFrom: {secretKeyRef: {name: db-secret, key: POSTGRES_USER}}
+        - name: POSTGRES_PASSWORD
+          valueFrom: {secretKeyRef: {name: db-secret, key: POSTGRES_PASSWORD}}
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        ports:
+        - {containerPort: 5432, name: postgres}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 500m, memory: 384Mi}
+        readinessProbe:
+          exec: {command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\""]}
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        livenessProbe:
+          exec: {command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\""]}
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        volumeMounts:
+        - {name: db-data, mountPath: /var/lib/postgresql/data}
+      volumes:
+      - name: db-data
+        persistentVolumeClaim: {claimName: voting-db-pvc}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: voting
+  labels: {app: db, project: pdc-voting}
+spec:
+  type: ClusterIP
+  selector: {app: db}
+  ports:
+  - {name: postgres, port: 5432, targetPort: 5432}

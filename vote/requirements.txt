@@ -1,3 +1,4 @@
-Flask
-Redis
-gunicorn
+Flask==3.1.2
+Redis==6.4.0
+gunicorn==23.0.0
+prometheus-flask-exporter==0.23.2

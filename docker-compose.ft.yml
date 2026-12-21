@@ -1,0 +1,67 @@
+# PDC project addition: short-lived stack for the Jenkins "Functional Tests" stage.
+# It runs the images that were just built and pushed (IMAGE_TAG), plus a Selenium
+# Chrome browser. Nothing is published on host ports; the test runner joins the
+# same network. Started with `-p ft-<build>` and torn down in post { always }.
+name: ft-local
+
+x-labels: &labels
+  labels:
+    project: pdc-voting
+
+services:
+  vote:
+    image: ${DOCKERHUB_USER:-umernisar}/pdc-voting-vote:${IMAGE_TAG:-latest}
+    <<: *labels
+    environment:
+      OPTION_A: "Tom"
+      OPTION_B: "Jerry"
+      APP_VERSION: "${APP_VERSION:-ft}"
+    depends_on:
+      redis: {condition: service_healthy}
+
+  result:
+    image: ${DOCKERHUB_USER:-umernisar}/pdc-voting-result:${IMAGE_TAG:-latest}
+    <<: *labels
+    environment:
+      OPTION_A: "Tom"
+      OPTION_B: "Jerry"
+      APP_VERSION: "${APP_VERSION:-ft}"
+      PG_CONNECTION: "postgres://postgres:ftpassword@db/postgres"
+    depends_on:
+      db: {condition: service_healthy}
+
+  worker:
+    image: ${DOCKERHUB_USER:-umernisar}/pdc-voting-worker:${IMAGE_TAG:-latest}
+    <<: *labels
+    environment:
+      DB_CONNECTION: "Server=db;Username=postgres;Password=ftpassword;"
+    depends_on:
+      redis: {condition: service_healthy}
+      db: {condition: service_healthy}
+
+  redis:
+    image: redis:7-alpine
+    <<: *labels
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  db:
+    image: postgres:15-alpine
+    <<: *labels
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ftpassword   # throwaway test database, destroyed after the stage
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+
+  selenium:
+    image: ${SELENIUM_IMAGE:-selenium/standalone-chrome:latest}
+    <<: *labels
+    shm_size: 1g
+    environment:
+      SE_NODE_MAX_SESSIONS: "2"
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "true"

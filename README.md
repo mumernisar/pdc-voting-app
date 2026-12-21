@@ -1,65 +1,71 @@
-# Example Voting App
+# PDC Lab Project: Voting App CI/CD, Kubernetes and Monitoring
 
-A simple distributed application running across multiple Docker containers.
+**Muhammad Umer, FA23-BSE-118. Parallel and Distributed Computing, COMSATS Islamabad.**
 
-## Getting started
+This repository is the DevOps project for the PDC lab: a Jenkins CI/CD pipeline that builds,
+tests, containerises and deploys a microservices application to Kubernetes (Minikube on AWS EC2),
+with Prometheus and Grafana monitoring, autoscaling, fault-tolerance and rolling-update experiments.
 
-Download [Docker Desktop](https://www.docker.com/products/docker-desktop) for Mac or Windows. [Docker Compose](https://docs.docker.com/compose) will be automatically installed. On Linux, make sure you have the latest version of [Compose](https://docs.docker.com/compose/install/).
+## Application: credit to upstream
 
-This solution uses Python, Node.js, .NET, with Redis for messaging and Postgres for storage.
+The application is Docker's open-source **Example Voting App**
+(<https://github.com/dockersamples/example-voting-app>, Apache-2.0, see `LICENSE`).
+The project brief explicitly allows an existing sample application. The original README is kept
+as [`UPSTREAM_README.md`](UPSTREAM_README.md).
 
-Run in this directory to build and run the app:
+| Component | Stack | Role |
+|---|---|---|
+| `vote` | Python / Flask + gunicorn | Voting page; pushes each vote onto a Redis list. **HPA target.** |
+| `redis` | Redis 7 | Queue between vote and worker |
+| `worker` | .NET 7 | Consumes votes from Redis and writes them to Postgres |
+| `db` | PostgreSQL 15 | Persistent vote storage (static hostPath PV + PVC) |
+| `result` | Node.js / Express + socket.io | Live results page, re-queries Postgres every second |
 
-```shell
-docker compose up
-```
+Data flow (producer → queue → consumer → store → reader): `vote → redis → worker → db → result`.
 
-The `vote` app will be running at [http://localhost:8080](http://localhost:8080), and the `results` will be at [http://localhost:8081](http://localhost:8081).
+## What I added for the project
 
-Alternately, if you want to run it on a [Docker Swarm](https://docs.docker.com/engine/swarm/), first make sure you have a swarm. If you don't, run:
+Application logic is unchanged apart from the small changes listed here.
 
-```shell
-docker swarm init
-```
+- **Unit tests:** `vote/tests` (pytest, Redis mocked), `result/tests/unit` (mocha + supertest),
+  `worker/Worker.Tests` (xUnit). JUnit XML is published in Jenkins.
+- **Testability and config:** `worker/VoteProcessor.cs` (message parsing extracted from `Program.cs`,
+  malformed messages are skipped instead of crashing the worker). `worker` and `result` read DB
+  credentials from env vars (`DB_CONNECTION`, `PG_CONNECTION`) supplied by a Kubernetes Secret, with
+  upstream's values as defaults. The result page reads option labels from `/options`.
+- **Observability:** `/health` on vote and result, `/metrics` on vote (`prometheus_flask_exporter`,
+  multiprocess mode for gunicorn) and result (`prom-client`).
+- **Footer** `PDC Lab Project · FA23-BSE-118 · <version>` on both pages.
+- **Functional tests:** `tests/functional` (Selenium Remote WebDriver, screenshot on failure,
+  pytest-html report), run against `docker-compose.ft.yml`.
+- **Kubernetes:** `k8s/` (adapted from upstream `k8s-specifications`): namespace, ConfigMap, PV/PVC,
+  one Deployment + Service per component, probes, requests and limits, RollingUpdate, HPA.
+- **Monitoring:** `monitoring/` with kube-prometheus-stack values, ServiceMonitors and the Grafana dashboard.
+- **Load and demos:** `load/` (Locust step-load), `scripts/` (EC2 setup, resume, probes, failover,
+  rolling update, HPA toggle, SSH tunnels).
+- **Pipeline:** `Jenkinsfile`.
 
-Once you have your swarm, in this directory run:
+## Pipeline
 
-```shell
-docker stack deploy --compose-file docker-stack.yml vote
-```
+`Checkout → Build (parallel: Python | Node | .NET, in Docker agents) → Unit Tests (parallel) →
+Docker Images (build, tag, push) → Functional Tests (Selenium) → Deploy to Kubernetes (+ smoke test)
+→ Monitoring (Helm) → Cleanup (after a configurable delay)`
 
-## Run the app in Kubernetes
+Triggered by a GitHub webhook. Images are tagged `<build>-<commit>` and `latest`.
 
-The folder k8s-specifications contains the YAML specifications of the Voting App's services.
+## Docker images
 
-Run the following command to create the deployments and services. Note it will create these resources in your current namespace (`default` if you haven't changed it.)
+| Service | Image |
+|---|---|
+| vote | [`umernisar/pdc-voting-vote`](https://hub.docker.com/r/umernisar/pdc-voting-vote/tags) |
+| result | [`umernisar/pdc-voting-result`](https://hub.docker.com/r/umernisar/pdc-voting-result/tags) |
+| worker | [`umernisar/pdc-voting-worker`](https://hub.docker.com/r/umernisar/pdc-voting-worker/tags) |
 
-```shell
-kubectl create -f k8s-specifications/
-```
+Redis and Postgres use the official `redis:7-alpine` and `postgres:15-alpine` images.
 
-The `vote` web app is then available on port 31000 on each host of the cluster, the `result` web app is available on port 31001.
+## Running it
 
-To remove them, run:
-
-```shell
-kubectl delete -f k8s-specifications/
-```
-
-## Architecture
-
-![Architecture diagram](architecture.excalidraw.png)
-
-* A front-end web app in [Python](/vote) which lets you vote between two options
-* A [Redis](https://hub.docker.com/_/redis/) which collects new votes
-* A [.NET](/worker/) worker which consumes votes and stores them in…
-* A [Postgres](https://hub.docker.com/_/postgres/) database backed by a Docker volume
-* A [Node.js](/result) web app which shows the results of the voting in real time
-
-## Notes
-
-The voting application only accepts one vote per client browser. It does not register additional votes if a vote has already been submitted from a client.
-
-This isn't an example of a properly architected perfectly designed distributed app... it's just a simple
-example of the various types of pieces and languages you might see (queues, persistent data, etc), and how to
-deal with them in Docker at a basic level.
+- **Locally (app only):** `docker compose up` (upstream compose file), then open the vote page at http://localhost:8080 and the results at http://localhost:8081.
+- **Infrastructure:** `sudo bash scripts/setup_ec2.sh` on a fresh Ubuntu 24.04 EC2 host, then create the
+  Jenkins job from this repository's `Jenkinsfile`. After every instance start, run `scripts/resume.sh`.
+- **Demo runbook:** see [`RUNBOOK.md`](RUNBOOK.md).

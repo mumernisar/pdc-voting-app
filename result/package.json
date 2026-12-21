@@ -4,7 +4,9 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "test": "mocha 'tests/unit/**/*.test.js'",
+    "test:ci": "mocha 'tests/unit/**/*.test.js' --reporter mocha-junit-reporter --reporter-options mochaFile=../reports/unit-result.xml"
   },
   "author": "",
   "license": "MIT",
@@ -15,6 +17,12 @@
     "method-override": "^3.0.0",
     "pg": "^8.8.0",
     "socket.io": "^4.7.2",
-    "stoppable": "^1.1.0"
+    "stoppable": "^1.1.0",
+    "prom-client": "^15.1.3"
+  },
+  "devDependencies": {
+    "mocha": "^10.7.3",
+    "mocha-junit-reporter": "^2.2.1",
+    "supertest": "^7.0.0"
   }
 }

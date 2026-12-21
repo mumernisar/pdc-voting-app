@@ -1,0 +1,13 @@
+# Non-secret settings shared by the services. Changing APP_VERSION / options and
+# re-running the pipeline is how the rolling update is demonstrated.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: voting-config
+  namespace: voting
+  labels: {project: pdc-voting}
+data:
+  OPTION_A: "Tom"
+  OPTION_B: "Jerry"
+  APP_VERSION: "v1"
+  REDIS_HOST: "redis"

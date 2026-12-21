@@ -1,0 +1,65 @@
+# PDC project: kube-prometheus-stack values, low-memory profile (m7i-flex.large, 8 GB).
+# Installed by the Jenkins "Monitoring" stage:
+#   helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+#     -n monitoring --create-namespace -f monitoring/values.yaml --wait
+
+alertmanager:
+  enabled: false                      # not needed for this project; saves ~100 MiB
+
+# Control-plane components that Minikube does not expose to Prometheus. Disabled so
+# the Targets page only lists targets that can actually be scraped.
+kubeEtcd: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}
+
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 32090                   # reached only through an SSH tunnel, never public
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 1d
+    # Pick up ServiceMonitors from any namespace without needing the Helm release label.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: {cpu: 100m, memory: 256Mi}
+      limits: {memory: 512Mi}
+
+grafana:
+  admin:
+    existingSecret: grafana-admin     # created by Jenkins with a random password
+    userKey: admin-user
+    passwordKey: admin-password
+  service:
+    type: NodePort
+    nodePort: 32000
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 256Mi}
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard        # ConfigMaps with this label are loaded as dashboards
+      labelValue: "1"
+      searchNamespace: ALL
+    datasources:
+      enabled: true                   # provisions the Prometheus data source (uid: prometheus)
+
+prometheusOperator:
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {memory: 128Mi}
+
+kube-state-metrics:
+  resources:
+    requests: {cpu: 20m, memory: 32Mi}
+    limits: {memory: 96Mi}
+
+prometheus-node-exporter:
+  resources:
+    requests: {cpu: 20m, memory: 24Mi}
+    limits: {memory: 64Mi}

@@ -1,5 +1,7 @@
 var express = require('express'),
+    path = require('path'),
     async = require('async'),
+    metrics = require('./metrics'),
     { Pool } = require('pg'),
     cookieParser = require('cookie-parser'),
     app = express(),
@@ -17,10 +19,20 @@ io.on('connection', function (socket) {
   });
 });
 
+// PDC project: connection settings come from the environment (a Kubernetes Secret);
+// the default is upstream's original connection string.
 var pool = new Pool({
-  connectionString: 'postgres://postgres:postgres@db/postgres'
+  connectionString: process.env.PG_CONNECTION || 'postgres://postgres:postgres@db/postgres'
 });
 
+// PDC project: option names and version are configurable, upstream showed fixed "Cats"/"Dogs".
+var options = {
+  a: process.env.OPTION_A || 'Cats',
+  b: process.env.OPTION_B || 'Dogs',
+  version: process.env.APP_VERSION || 'v1'
+};
+
+function start() {
 async.retry(
   {times: 1000, interval: 1000},
   function(callback) {
@@ -40,12 +52,19 @@ async.retry(
   }
 );
 
+server.listen(port, function () {
+  var port = server.address().port;
+  console.log('App running on port ' + port);
+});
+}
+
 function getVotes(client) {
   client.query('SELECT vote, COUNT(id) AS count FROM votes GROUP BY vote', [], function(err, result) {
     if (err) {
       console.error("Error performing query: " + err);
     } else {
       var votes = collectVotesFromResult(result);
+      metrics.recordVotes(votes);
       io.sockets.emit("scores", JSON.stringify(votes));
     }
 
@@ -63,15 +82,29 @@ function collectVotesFromResult(result) {
   return votes;
 }
 
+app.use(metrics.middleware);
 app.use(cookieParser());
-app.use(express.urlencoded());
+app.use(express.urlencoded({ extended: true }));
+
+// PDC project additions: probe target, Prometheus metrics and option labels.
+app.get('/health', function (req, res) {
+  res.json({ status: 'ok', service: 'result', version: options.version });
+});
+app.get('/metrics', metrics.handler);
+app.get('/options', function (req, res) {
+  res.json(options);
+});
+
 app.use(express.static(__dirname + '/views'));
 
 app.get('/', function (req, res) {
   res.sendFile(path.resolve(__dirname + '/views/index.html'));
 });
 
-server.listen(port, function () {
-  var port = server.address().port;
-  console.log('App running on port ' + port);
-});
+// PDC project: start the DB poller and HTTP server only when run directly,
+// so unit tests can require the Express app without a database.
+if (require.main === module) {
+  start();
+}
+
+module.exports = { app: app, collectVotesFromResult: collectVotesFromResult };

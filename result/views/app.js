@@ -7,6 +7,19 @@ var bg2 = document.getElementById('background-stats-2');
 app.controller('statsCtrl', function($scope){
   $scope.aPercent = 50;
   $scope.bPercent = 50;
+  $scope.total = 0;
+  // PDC project: option labels and version come from the server's /options endpoint.
+  $scope.optionA = 'A';
+  $scope.optionB = 'B';
+  $scope.version = '';
+  fetch('/options').then(function (r) { return r.json(); }).then(function (o) {
+    $scope.$apply(function () {
+      $scope.optionA = o.a;
+      $scope.optionB = o.b;
+      $scope.version = o.version;
+      document.title = o.a + ' vs ' + o.b + ' -- Result';
+    });
+  });
 
   var updateScores = function(){
     socket.on('scores', function (json) {

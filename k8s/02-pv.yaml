@@ -1,0 +1,16 @@
+# Static PersistentVolume on the Minikube node's disk. Minikube keeps /data
+# across restarts, so votes survive pod deletion and cluster restarts.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: voting-db-pv
+  labels: {project: pdc-voting, app: db}
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes: ["ReadWriteOnce"]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: /data/voting-db
+    type: DirectoryOrCreate

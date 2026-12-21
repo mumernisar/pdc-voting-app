@@ -1,0 +1,34 @@
+# PDC project: tell the Prometheus Operator to scrape the app's /metrics endpoints.
+# The operator turns these objects into scrape jobs in the generated prometheus.yml
+# (see Prometheus UI -> Status -> Configuration).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: voting-vote
+  namespace: monitoring
+  labels: {project: pdc-voting}
+spec:
+  namespaceSelector:
+    matchNames: [voting]
+  selector:
+    matchLabels: {app: vote}
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: voting-result
+  namespace: monitoring
+  labels: {project: pdc-voting}
+spec:
+  namespaceSelector:
+    matchNames: [voting]
+  selector:
+    matchLabels: {app: result}
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 15s

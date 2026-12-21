@@ -4,3 +4,10 @@ bin/
 obj/
 .vs/
 node_modules/
+# PDC project
+reports/
+.venv/
+.ci-home/
+__pycache__/
+.pytest_cache/
+load/results/
