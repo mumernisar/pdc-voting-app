@@ -28,8 +28,10 @@ namespace Worker
 
                 while (true)
                 {
-                    // Slow down to prevent CPU spike, only query each 100ms
-                    Thread.Sleep(100);
+                    // PDC project optimisation: upstream slept 100 ms before *every* pop,
+                    // capping the worker at ~10 votes/s (measured) and letting the Redis
+                    // queue grow without bound under load. Now the worker drains the queue
+                    // back-to-back and only sleeps when the queue is empty (see else-branch).
 
                     // Reconnect redis if down
                     if (redisConn == null || !redisConn.IsConnected) {
@@ -61,6 +63,8 @@ namespace Worker
                     else
                     {
                         keepAliveCommand.ExecuteNonQuery();
+                        // Queue empty: back off to avoid a busy loop / CPU spike.
+                        Thread.Sleep(100);
                     }
                 }
             }
