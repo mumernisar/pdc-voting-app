@@ -18,9 +18,11 @@ ffmpeg -loglevel error -y -i $SRC -an -filter_complex "[0]$BASE,$(impact 52 54 5
 N=$(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 $SRC)
 R=$((N-1-55))
 ffmpeg -loglevel error -y -i $SRC -an -filter_complex "[0]$BASE,reverse,$(impact $R $((R+2)) $((R+7))),tpad=stop_mode=clone:stop_duration=0.5" -c:v libx264 -crf 16 -pix_fmt yuv420p raw/jerry_takeover.mp4
-# idle: first frame of D, zoom 1.000..1.010 around the cushion (approx 33% x, 63% y), period 4 s, 8 s total
+# idle: only if no Veo jerry_idle exists (fallback). First frame of D, zoom 1.000..1.010 around the cushion (approx 33% x, 63% y), period 4 s, 8 s total
+if [ ! -f raw/jerry_idle_veo.mp4 ]; then
 ffmpeg -loglevel error -y -i $SRC -vf "$BASE,select=eq(n\,0)" -frames:v 1 /tmp/jerry_still.png
 ffmpeg -loglevel error -y -loop 1 -i /tmp/jerry_still.png -filter_complex \
  "scale=2560:1440,zoompan=z='1+0.010*(1-cos(2*PI*on/96))/2':x='0.33*iw-0.33*iw/zoom':y='0.63*ih-0.63*ih/zoom':d=1:s=1280x720:fps=24,format=yuv420p" \
  -frames:v 192 -c:v libx264 -crf 16 raw/jerry_idle.mp4
+else cp raw/jerry_idle_veo.mp4 raw/jerry_idle.mp4; fi
 echo built
