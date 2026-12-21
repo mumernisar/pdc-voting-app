@@ -103,7 +103,17 @@ app.get('/', function (req, res) {
 
 // PDC project: start the DB poller and HTTP server only when run directly,
 // so unit tests can require the Express app without a database.
+// PDC project: graceful shutdown. Upstream had no SIGTERM handler, so during a
+// rolling update the old pod was killed mid-request and ended in "Error".
+function shutdown(signal) {
+  console.log('Received ' + signal + ', closing server');
+  io.close(function () { pool.end(function () { process.exit(0); }); });
+  setTimeout(function () { process.exit(0); }, 5000).unref();
+}
+
 if (require.main === module) {
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
   start();
 }
 

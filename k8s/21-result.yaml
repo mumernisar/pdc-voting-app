@@ -16,6 +16,7 @@ spec:
     metadata:
       labels: {app: result, project: pdc-voting}
     spec:
+      terminationGracePeriodSeconds: 30
       imagePullSecrets:
       - name: dockerhub-pull
       containers:
@@ -31,6 +32,12 @@ spec:
         resources:
           requests: {cpu: 100m, memory: 128Mi}
           limits: {cpu: 500m, memory: 256Mi}
+        # Keep serving for 5 s after the pod is marked Terminating, so the Service
+        # stops routing to it before the process exits (no dropped requests during
+        # rolling updates and scale-in).
+        lifecycle:
+          preStop:
+            exec: {command: ["sleep", "5"]}
         readinessProbe:
           httpGet: {path: /health, port: http}
           initialDelaySeconds: 3

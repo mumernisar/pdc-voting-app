@@ -287,8 +287,10 @@ pipeline {
 
                     MK_IP=$(minikube ip)
                     echo "--- Health checks through the NodePort services ($MK_IP)"
-                    curl -fsS "http://$MK_IP:31000/health"; echo
-                    curl -fsS "http://$MK_IP:31001/health"; echo
+                    # Short timeout + retries: a connection opened while an old pod is
+                    # terminating is retried on a fresh connection instead of hanging.
+                    curl -fsS -m 5 --retry 10 --retry-delay 2 --retry-all-errors "http://$MK_IP:31000/health"; echo
+                    curl -fsS -m 5 --retry 10 --retry-delay 2 --retry-all-errors "http://$MK_IP:31001/health"; echo
                 '''
                 // End-to-end smoke test of the *deployed* app with the Selenium smoke subset.
                 sh '''
