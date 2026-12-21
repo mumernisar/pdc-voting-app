@@ -36,8 +36,6 @@ pipeline {
         SERVICES       = 'vote result worker'
         CURL_IMAGE     = 'curlimages/curl:8.11.1'
         SELENIUM_IMAGE = 'selenium/standalone-chrome:latest'
-        // Pipeline-private Docker config, so `docker logout` never touches the host login.
-        DOCKER_CONFIG  = "${WORKSPACE}/.docker"
     }
 
     stages {
@@ -169,6 +167,9 @@ pipeline {
 
         // ------------------------------------------------------------------ 4
         stage('Docker Images') {
+            // Stage-private Docker config: the login/logout here never touches the
+            // jenkins user's own DockerHub login that the other stages use for pulls.
+            environment { DOCKER_CONFIG = "${WORKSPACE}/.docker" }
             steps {
                 sh '''
                     for s in $SERVICES; do
@@ -385,6 +386,6 @@ pipeline {
     post {
         success { echo "Pipeline succeeded: images $IMAGE_PREFIX-{vote,result,worker}:$IMAGE_TAG" }
         failure { echo 'Pipeline failed: stages after the failing one were skipped.' }
-        always  { sh 'rm -rf "$DOCKER_CONFIG" || true' }
+        always  { sh 'rm -rf "$WORKSPACE/.docker" || true' }
     }
 }
