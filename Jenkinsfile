@@ -10,7 +10,7 @@ pipeline {
 
     options {
         timestamps()
-        disableConcurrentBuilds()
+        disableConcurrentBuilds(abortPrevious: true)   // a newer push cancels the running build; queued pushes are merged into one build
         buildDiscarder(logRotator(numToKeepStr: '20'))
         timeout(time: 90, unit: 'MINUTES')
         skipDefaultCheckout(true)          // the Checkout stage does it explicitly and prints the details
