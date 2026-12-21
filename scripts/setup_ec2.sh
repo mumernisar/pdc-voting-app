@@ -20,6 +20,8 @@ if ! swapon --show | grep -q /swapfile; then
 fi
 
 # --- base packages ----------------------------------------------------------
+# Re-run safety: drop repo entries from an earlier run before the first update.
+rm -f /etc/apt/sources.list.d/jenkins.list /etc/apt/sources.list.d/docker.list
 apt-get update -y
 apt-get install -y ca-certificates curl gnupg git jq unzip conntrack fontconfig \
   openjdk-21-jre-headless python3-venv ttyd
